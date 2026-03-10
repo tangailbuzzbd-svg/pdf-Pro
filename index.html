@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF Ultimate Tool - Professional Suite</title>
+    <title>PDF PRO TOOL - Instant Processing</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -17,238 +17,261 @@
     <style>
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .active-tab { background-color: #2563eb; color: white; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
-        .loader { border-top-color: #3498db; animation: spinner 1.5s linear infinite; }
+        .active-tab { background-color: #2563eb; color: white; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3); }
+        .loader { border-top-color: #3b82f6; animation: spinner 1.5s linear infinite; }
         @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        #drop-zone.dragover, #merge-drop-zone.dragover { border-color: #2563eb; background-color: #eff6ff; }
+        #drop-zone.dragover, #merge-drop-zone.dragover, #compress-drop.dragover { border-color: #2563eb; background-color: #eff6ff; border-style: solid; }
         
         .file-card { transition: all 0.2s ease; cursor: grab; }
-        .file-card:active { cursor: grabbing; opacity: 0.6; }
-        .file-card.dragging { opacity: 0.4; transform: scale(0.95); border: 2px solid #3b82f6; }
-        .file-card.drag-over { border: 2px dashed #2563eb; transform: scale(1.02); }
+        .file-card:active { cursor: grabbing; }
+        .file-card.dragging { opacity: 0.3; transform: scale(0.9); }
         
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .preset-btn.active { border-color: #2563eb; background-color: #eff6ff; color: #1e40af; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen">
 
     <div class="max-w-6xl mx-auto p-4 md:p-8">
         <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-            <div class="flex items-center gap-3">
-                <div class="bg-blue-600 p-2 rounded-xl text-white shadow-lg">
-                    <i data-lucide="files"></i>
+        <header class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+            <div class="flex items-center gap-4 group">
+                <div class="bg-blue-600 p-3 rounded-2xl text-white shadow-xl">
+                    <i data-lucide="zap" class="w-6 h-6"></i>
                 </div>
-                <h1 class="text-2xl font-black tracking-tight text-slate-800 uppercase">PDF PRO <span class="text-blue-600">TOOL</span></h1>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tighter text-slate-800 uppercase leading-none mb-1">PDF INSTANT <span class="text-blue-600">PRO</span></h1>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Multi-Format Processing Engine</p>
+                </div>
             </div>
             
-            <nav class="flex flex-wrap justify-center gap-1 bg-white p-1 rounded-xl shadow-sm border border-slate-200">
-                <button onclick="switchTab('create')" id="tab-create" class="tab-btn active-tab flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all text-sm">
-                    <i data-lucide="type" class="w-4"></i> Editor
-                </button>
-                <button onclick="switchTab('convert')" id="tab-convert" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all text-sm">
+            <nav class="flex flex-wrap justify-center gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200">
+                <button onclick="switchTab('convert')" id="tab-convert" class="tab-btn active-tab flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold transition-all text-sm">
                     <i data-lucide="refresh-cw" class="w-4"></i> Converter
                 </button>
-                <button onclick="switchTab('merge')" id="tab-merge" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all text-sm">
-                    <i data-lucide="layers" class="w-4"></i> Combine/Merge
+                <button onclick="switchTab('merge')" id="tab-merge" class="tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold transition-all text-sm">
+                    <i data-lucide="layers" class="w-4"></i> Combine
                 </button>
-                <button onclick="switchTab('compress')" id="tab-compress" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                <button onclick="switchTab('compress')" id="tab-compress" class="tab-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold transition-all text-sm">
                     <i data-lucide="minimize-2" class="w-4"></i> Compress
                 </button>
             </nav>
         </header>
 
-        <!-- Main Content Section -->
-        <main class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 min-h-[550px]">
+        <!-- Main Content Area -->
+        <main class="bg-white rounded-[2.5rem] shadow-2xl border border-slate-200 p-8 min-h-[600px] relative">
             
-            <!-- Tab 1: Editor -->
-            <section id="content-create" class="tab-content active animate-in fade-in duration-500">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-lg flex items-center gap-2 text-slate-700">
-                                <i data-lucide="file-edit" class="w-5 text-blue-500"></i> Document Editor
-                            </h3>
-                        </div>
-                        <input id="edit-title" type="text" value="Amar Document" class="w-full p-3 border rounded-xl outline-none focus:ring-2 focus:ring-blue-400 font-semibold">
-                        <textarea id="edit-content" rows="12" class="w-full p-4 border rounded-xl outline-none focus:ring-2 focus:ring-blue-400 resize-none" placeholder="Ekhane likhun...">Hello, welcome to PDF Pro Tool!</textarea>
-                        <button onclick="generateTextPDF()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 flex items-center justify-center gap-2 transition-all shadow-md">
-                            <i data-lucide="download" class="w-5"></i> Download PDF
-                        </button>
-                    </div>
-                    <div class="bg-slate-100 rounded-xl p-4 overflow-hidden border shadow-inner flex justify-center items-start">
-                        <div id="pdf-preview-container" class="w-full overflow-auto flex justify-center h-[500px]">
-                            <div id="pdf-preview" class="bg-white w-[210mm] min-h-[297mm] p-12 shadow-lg origin-top transform scale-[0.35] sm:scale-[0.5] md:scale-[0.7] lg:scale-[0.9]">
-                                <h1 id="preview-title" class="text-4xl font-bold border-b-4 border-blue-600 pb-4 mb-6">Amar Document</h1>
-                                <div id="preview-text" class="whitespace-pre-wrap text-slate-800 leading-relaxed text-lg">Hello, welcome to PDF Pro Tool!</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Tab 2: Universal Convert -->
-            <section id="content-convert" class="tab-content py-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div class="max-w-4xl mx-auto">
-                    <div class="text-center mb-6">
-                        <h2 class="text-3xl font-black text-slate-800 mb-2">Universal Converter</h2>
-                        <p class="text-slate-500">Add files and convert in bulk. Drag cards to change priority.</p>
-                    </div>
+            <!-- Tab 1: Converter -->
+            <section id="content-convert" class="tab-content active py-4">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-3xl font-black text-slate-800 mb-2 tracking-tight text-center">Universal Converter</h2>
+                    <p class="text-slate-400 mb-8 font-medium text-sm italic text-center">Upload multiple PDFs, Images, Word, or Excel files to convert in bulk.</p>
                     
-                    <div id="convert-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4 mb-8 min-h-[50px]">
-                        <!-- Items injected here -->
-                    </div>
+                    <div id="convert-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-5 mb-10 min-h-[50px]"></div>
 
-                    <div id="drop-zone" class="relative border-3 border-dashed border-slate-200 rounded-3xl p-10 bg-slate-50 text-center transition-all cursor-pointer hover:border-blue-400 hover:bg-blue-50/30 group">
-                        <input type="file" id="convert-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".docx,.xlsx,.pdf,.png,.jpg,.jpeg" multiple>
+                    <div id="drop-zone" class="relative border-4 border-dashed border-slate-100 rounded-[2.5rem] p-16 bg-slate-50/50 transition-all cursor-pointer hover:border-blue-400 group">
+                        <input type="file" id="convert-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".docx,.xlsx,.pdf,.png,.jpg,.jpeg,image/*" multiple>
                         <div id="convert-placeholder" class="flex flex-col items-center">
-                            <i data-lucide="plus-circle" class="w-10 h-10 text-slate-400 group-hover:text-blue-500 mb-2"></i>
-                            <h3 class="text-lg font-bold text-slate-700">Add Files to Convert</h3>
-                            <p class="text-xs text-slate-400">PDF, Word, Excel, Images are supported</p>
+                            <i data-lucide="plus-circle" class="w-12 h-12 text-blue-500 mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h3 class="text-sm font-black text-slate-700 uppercase tracking-widest">Add files to convert</h3>
+                            <p class="text-[10px] text-slate-400 mt-1 uppercase font-bold">PDF • Word • Excel • Image</p>
                         </div>
                     </div>
 
-                    <div id="convert-bulk-actions" class="mt-8 hidden border-t border-slate-100 pt-6 animate-in fade-in">
-                        <div class="flex items-center justify-between mb-4 px-2">
-                            <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Available Operations</span>
-                            <button onclick="clearConvertList()" class="text-xs font-bold text-rose-500 hover:underline">Clear List</button>
-                        </div>
-                        <div id="bulk-actions-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                            <!-- Action Buttons -->
-                        </div>
+                    <div id="convert-bulk-actions" class="mt-12 hidden border-t border-slate-50 pt-10">
+                        <div id="bulk-actions-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- Tab 3: Combine/Merge -->
-            <section id="content-merge" class="tab-content py-6 animate-in slide-in-from-bottom-4 duration-500">
+            <!-- Tab 2: Combine Documents -->
+            <section id="content-merge" class="tab-content py-4 text-center">
                 <div class="max-w-5xl mx-auto">
-                    <div class="text-center mb-8">
-                        <i data-lucide="layers" class="w-12 h-12 mx-auto text-purple-500 mb-2"></i>
-                        <h2 class="text-3xl font-black text-slate-800">Combine PDF & Images</h2>
-                        <p class="text-slate-500">Drag files to change order. Page numbers will update automatically.</p>
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl font-black text-slate-800 mb-2">Merge Documents</h2>
+                        <p class="text-slate-400 font-medium text-sm italic">Combine any combination of PDFs and Images into one file.</p>
                     </div>
                     
-                    <div id="merge-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4 mb-10 min-h-[100px]">
-                        <!-- Dynamic items with drag-and-drop -->
+                    <div id="merge-toolbar" class="hidden flex justify-between items-center mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <span id="merge-count-badge" class="bg-purple-100 text-purple-600 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest">0 Files</span>
+                        <button onclick="clearMergeList()" class="text-[10px] font-black text-rose-500 uppercase tracking-widest hover:underline">Clear All</button>
                     </div>
 
-                    <div class="flex flex-col md:flex-row gap-4 items-center">
-                        <label class="flex-1 w-full group relative block border-2 border-dashed border-slate-300 p-8 rounded-2xl cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition-all">
-                            <input type="file" id="merge-input" class="hidden" multiple accept=".pdf,image/*">
-                            <div class="flex flex-col items-center">
-                                <i data-lucide="file-plus" class="text-slate-400 group-hover:text-purple-500 mb-2 w-8 h-8"></i>
-                                <span class="text-sm font-bold text-slate-600">Select Images or PDFs</span>
+                    <div id="merge-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-5 mb-12 min-h-[100px]"></div>
+
+                    <div class="flex flex-col md:flex-row gap-6 items-stretch">
+                        <label id="merge-drop-zone" class="flex-1 border-4 border-dashed border-slate-100 p-12 rounded-[2.5rem] bg-slate-50/50 cursor-pointer hover:border-purple-400 transition-all text-center flex flex-col items-center justify-center group">
+                            <input type="file" id="merge-input" class="hidden" multiple accept=".pdf,.png,.jpg,.jpeg,image/*">
+                            <div class="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="file-plus" class="text-purple-500 w-8 h-8"></i>
                             </div>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Add Multiple Images or PDFs</span>
                         </label>
                         
-                        <div class="w-full md:w-64">
-                            <button id="merge-btn" onclick="combineAllFiles()" disabled class="w-full bg-purple-600 text-white py-10 rounded-2xl font-black shadow-lg hover:bg-purple-700 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none transition-all flex flex-col items-center justify-center gap-2">
-                                <i data-lucide="check-circle" class="w-8 h-8"></i>
-                                <span>GENERATE PDF</span>
-                                <span id="merge-count-label" class="text-[10px] bg-purple-500 text-white px-2 py-0.5 rounded-full">0 FILES</span>
+                        <div class="w-full md:w-80">
+                            <button id="merge-btn" onclick="combineAllFiles()" disabled class="w-full h-full bg-slate-900 text-white p-10 rounded-[2.5rem] font-black shadow-2xl hover:bg-black transition-all flex flex-col items-center justify-center gap-4 active:scale-95 disabled:bg-slate-100 disabled:text-slate-300 disabled:shadow-none">
+                                <i data-lucide="check-circle" class="w-10 h-10 text-white"></i>
+                                <span class="uppercase tracking-widest text-sm">GENERATE PDF</span>
+                                <span id="merge-count-label" class="text-[9px] opacity-60">0 Files Selected</span>
                             </button>
                         </div>
                     </div>
-                    <div class="mt-4 text-center">
-                        <button onclick="clearMergeList()" class="text-xs font-bold text-rose-400 hover:text-rose-600 flex items-center justify-center gap-1 mx-auto">
-                            <i data-lucide="trash-2" class="w-3"></i> Clear Everything
+                </div>
+            </section>
+
+            <!-- Tab 3: Compression -->
+            <section id="content-compress" class="tab-content py-4">
+                <div class="max-w-2xl mx-auto text-center">
+                    <div class="mb-10">
+                        <h2 class="text-3xl font-black text-slate-800 mb-2">Instant Compression</h2>
+                        <p class="text-slate-400 text-sm font-medium italic">High-fidelity reduction for PDF files.</p>
+                    </div>
+                    
+                    <div id="compress-drop" class="border-4 border-dashed border-slate-200 p-12 rounded-[2.5rem] bg-slate-50/50 relative group cursor-pointer hover:border-emerald-400 transition-all mb-8">
+                        <input type="file" id="compress-input" class="absolute inset-0 opacity-0 cursor-pointer" accept=".pdf">
+                        <div id="compress-upload-state">
+                            <i data-lucide="zap" class="text-emerald-500 w-12 h-12 mx-auto mb-4 group-hover:scale-110 transition-transform"></i>
+                            <p class="font-black text-slate-700 uppercase text-xs tracking-widest">Select PDF to Compress</p>
+                        </div>
+                        <div id="compress-file-state" class="hidden">
+                            <div class="bg-white p-6 rounded-[2rem] border border-emerald-100 flex items-center gap-6 shadow-sm">
+                                <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 shadow-inner">
+                                    <i data-lucide="file-check" class="w-8 h-8"></i>
+                                </div>
+                                <div class="overflow-hidden flex-1 text-left">
+                                    <p id="compress-name" class="font-black text-slate-800 truncate text-sm uppercase mb-1"></p>
+                                    <div class="flex items-center gap-4">
+                                        <span id="compress-size" class="text-[10px] font-black text-emerald-600 uppercase"></span>
+                                        <span id="compress-pages" class="text-[10px] font-black text-slate-400 uppercase tracking-widest"></span>
+                                    </div>
+                                </div>
+                                <button onclick="resetCompress(event)" class="text-slate-300 hover:text-rose-500 transition-all"><i data-lucide="x"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="compress-settings" class="hidden space-y-8 animate-in fade-in">
+                        <div class="grid grid-cols-3 gap-4">
+                            <button onclick="setCompressPreset(0.1)" class="preset-btn p-5 border-2 border-slate-50 rounded-2xl text-left transition-all" id="preset-extreme">
+                                <p class="font-black text-[10px] uppercase text-emerald-600 mb-1">Smallest</p>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase leading-tight">Extreme compression</p>
+                            </button>
+                            <button onclick="setCompressPreset(0.4)" class="preset-btn active p-5 border-2 border-slate-50 rounded-2xl text-left transition-all" id="preset-balanced">
+                                <p class="font-black text-[10px] uppercase text-emerald-600 mb-1">Standard</p>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase leading-tight">Balanced quality</p>
+                            </button>
+                            <button onclick="setCompressPreset(0.8)" class="preset-btn p-5 border-2 border-slate-50 rounded-2xl text-left transition-all" id="preset-high">
+                                <p class="font-black text-[10px] uppercase text-emerald-600 mb-1">High-Res</p>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase leading-tight">Crisp text preservation</p>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                             <div class="flex justify-between items-center mb-3">
+                                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Manual Quality Adjustment</span>
+                                <span id="compress-label-val" class="text-xs font-bold text-emerald-600">Balanced (40%)</span>
+                            </div>
+                            <input type="range" id="compress-range" min="0.05" max="0.95" step="0.05" value="0.4" class="w-full h-2 bg-slate-200 rounded-lg accent-emerald-500 mb-2 cursor-pointer">
+                        </div>
+
+                        <button onclick="runCompression()" class="w-full bg-emerald-600 text-white py-6 rounded-[2rem] font-black shadow-2xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-3 group uppercase tracking-widest text-xs">
+                            <i data-lucide="download-cloud" class="w-5 h-5 group-hover:translate-y-1 transition-transform"></i>
+                            Download Optimized PDF
                         </button>
                     </div>
                 </div>
             </section>
-
-            <!-- Tab 4: Compress -->
-            <section id="content-compress" class="tab-content text-center py-6 animate-in slide-in-from-bottom-4 duration-500">
-                <div class="max-w-md mx-auto">
-                    <div class="mb-8 text-center">
-                        <i data-lucide="minimize-2" class="w-12 h-12 mx-auto text-emerald-500 mb-2"></i>
-                        <h2 class="text-2xl font-bold">Compress PDF</h2>
-                    </div>
-                    <div id="compress-drop" class="border-2 border-dashed border-slate-200 p-12 rounded-3xl bg-slate-50 relative group cursor-pointer hover:border-emerald-400">
-                        <input type="file" id="compress-input" class="absolute inset-0 opacity-0 cursor-pointer" accept=".pdf">
-                        <div id="compress-upload-state">
-                            <i data-lucide="zap" class="mx-auto text-slate-300 w-12 h-12 mb-3"></i>
-                            <p class="font-bold text-slate-600">Upload PDF to Optimize</p>
-                        </div>
-                        <div id="compress-file-state" class="hidden">
-                            <p id="compress-name" class="font-bold text-slate-800 truncate mb-1">filename.pdf</p>
-                            <span id="compress-size" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">0 MB</span>
-                        </div>
-                    </div>
-                    <div id="compress-settings" class="hidden mt-8 text-left animate-in fade-in">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-[10px] font-black text-slate-400 uppercase">Quality Ratio</span>
-                            <span id="compress-label-val" class="text-xs font-bold text-emerald-600">Balanced (50%)</span>
-                        </div>
-                        <input type="range" id="compress-range" min="0.1" max="0.9" step="0.1" value="0.5" class="w-full h-2 bg-slate-100 rounded-lg accent-emerald-500 mb-6 cursor-pointer">
-                        <button onclick="runCompression()" class="w-full bg-emerald-600 text-white py-4 rounded-xl font-bold shadow-lg transition-transform active:scale-95">Compress Now</button>
-                    </div>
-                </div>
-            </section>
-
         </main>
     </div>
 
-    <!-- Processing Modal -->
-    <div id="loader-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50">
-        <div class="bg-white p-10 rounded-3xl flex flex-col items-center shadow-2xl max-w-xs w-full">
-            <div class="loader ease-linear rounded-full border-4 border-t-4 border-slate-100 h-16 w-16 mb-6"></div>
-            <h4 class="font-black text-slate-800 text-lg tracking-tight">Processing...</h4>
-            <p id="loader-text" class="text-slate-400 text-sm text-center mt-2">Local processing is active.</p>
+    <!-- Save Modal -->
+    <div id="save-modal" class="hidden fixed inset-0 bg-slate-900/90 backdrop-blur-2xl flex items-center justify-center z-[100] p-6">
+        <div class="bg-white p-12 rounded-[3rem] shadow-2xl max-w-sm w-full animate-in zoom-in duration-300 border border-slate-100">
+            <h3 class="text-2xl font-black text-slate-800 text-center mb-1 tracking-tight uppercase">Save Document</h3>
+            <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest text-center mb-8">Enter filename below</p>
+            <div class="relative group">
+                <input type="text" id="filename-input" class="w-full p-6 bg-slate-50 border-2 border-slate-100 rounded-3xl outline-none focus:border-blue-500 transition-all font-black pr-20 text-slate-800" placeholder="My_Document">
+                <span id="extension-label" class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 font-black uppercase text-xs">.pdf</span>
+            </div>
+            <div class="flex flex-col gap-3 mt-10">
+                <button onclick="executeDownload()" class="w-full py-6 bg-blue-600 text-white rounded-3xl font-black text-xs shadow-xl active:scale-95 transition-all uppercase tracking-widest">Download Now</button>
+                <button onclick="closeSaveModal()" class="w-full py-4 font-black text-[10px] text-slate-300 hover:text-slate-500 uppercase tracking-widest">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Loader -->
+    <div id="loader-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 text-center p-6">
+        <div class="bg-white p-14 rounded-[3.5rem] flex flex-col items-center shadow-2xl max-w-sm w-full border border-white/20">
+            <div class="loader rounded-full border-4 border-t-4 border-slate-100 h-20 w-20 mb-10 shadow-inner"></div>
+            <h4 class="font-black text-slate-800 text-xl uppercase tracking-tighter">Processing...</h4>
+            <p id="loader-text" class="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mt-3 leading-relaxed opacity-70 px-4"></p>
+            <div id="progress-container" class="w-full bg-slate-100 h-2 rounded-full mt-10 hidden overflow-hidden shadow-inner">
+                <div id="progress-bar" class="bg-blue-600 h-full w-0 transition-all duration-300 shadow-lg"></div>
+            </div>
         </div>
     </div>
 
     <script>
         lucide.createIcons();
-
         const { PDFDocument } = PDFLib;
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
 
-        // --- GLOBAL STATE ---
         let mergeFileArray = [];
         let convertFileArray = [];
+        let currentDownload = { blob: null, ext: 'pdf' };
         let draggedIndex = null;
         let draggedSource = null;
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active-tab'));
-            document.getElementById('content-' + tabId).classList.add('active');
-            document.getElementById('tab-' + tabId).classList.add('active-tab');
+            const targetContent = document.getElementById('content-' + tabId);
+            const targetBtn = document.getElementById('tab-' + tabId);
+            if (targetContent) targetContent.classList.add('active');
+            if (targetBtn) targetBtn.classList.add('active-tab');
         }
 
-        // --- EDITOR ---
-        const editTitle = document.getElementById('edit-title');
-        const editContent = document.getElementById('edit-content');
-        editTitle.oninput = () => document.getElementById('preview-title').innerText = editTitle.value || 'Untitled';
-        editContent.oninput = () => document.getElementById('preview-text').innerText = editContent.value;
+        const formatBytes = (bytes) => {
+            if (bytes === 0) return '0 B';
+            const k = 1024, sizes = ['B', 'KB', 'MB'], i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        };
 
-        function generateTextPDF() {
-            showLoader(true);
-            const opt = { margin: 10, filename: (editTitle.value || 'document') + '.pdf', html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } };
-            html2pdf().set(opt).from(document.getElementById('pdf-preview')).save().then(() => showLoader(false));
+        async function getPdfMeta(file) {
+            try {
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                const page = await pdf.getPage(1);
+                const canvas = document.createElement('canvas');
+                const viewport = page.getViewport({ scale: 0.3 });
+                canvas.height = viewport.height; canvas.width = viewport.width;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                return { preview: canvas.toDataURL('image/webp', 0.5), pages: pdf.numPages };
+            } catch (err) { return { preview: "placeholder", pages: "?" }; }
         }
 
         // --- CONVERTER LOGIC ---
         document.getElementById('convert-input').onchange = async (e) => {
             const files = Array.from(e.target.files);
-            showLoader(true, "Processing files...");
+            showLoader(true, "Synchronizing assets...");
             for (const file of files) {
                 const ext = file.name.split('.').pop().toLowerCase();
                 let previewUrl = "";
+                let pages = 1;
                 if (file.type.startsWith('image/')) {
                     previewUrl = URL.createObjectURL(file);
                 } else if (ext === 'pdf') {
-                    previewUrl = await generatePdfPreview(file);
+                    const meta = await getPdfMeta(file);
+                    previewUrl = meta.preview;
+                    pages = meta.pages;
                 } else {
                     previewUrl = "placeholder";
                 }
-                convertFileArray.push({ id: Date.now() + Math.random(), file, ext, previewUrl });
+                convertFileArray.push({ id: Date.now() + Math.random(), file, ext, previewUrl, pages });
             }
             renderConvertGrid();
             showLoader(false);
@@ -256,362 +279,269 @@
         };
 
         function renderConvertGrid() {
-            const grid = document.getElementById('convert-grid');
-            const placeholder = document.getElementById('convert-placeholder');
-            const bulkActions = document.getElementById('convert-bulk-actions');
-            
-            if (!grid || !placeholder || !bulkActions) return;
-
+            const grid = document.getElementById('convert-grid'), placeholder = document.getElementById('convert-placeholder'), bulk = document.getElementById('convert-bulk-actions');
+            if(!grid || !placeholder || !bulk) return;
             grid.innerHTML = "";
-            if (convertFileArray.length === 0) {
-                placeholder.classList.remove('hidden');
-                bulkActions.classList.add('hidden');
-                return;
-            }
-            placeholder.classList.add('hidden');
-            bulkActions.classList.remove('hidden');
-
+            if (convertFileArray.length === 0) { placeholder.parentElement.classList.remove('hidden'); bulk.classList.add('hidden'); return; }
+            placeholder.parentElement.classList.add('hidden'); bulk.classList.remove('hidden');
+            
             convertFileArray.forEach((item, index) => {
                 const card = document.createElement('div');
-                card.className = "file-card relative bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm aspect-square group";
+                card.className = "file-card relative bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-sm aspect-square";
                 card.draggable = true;
-
-                card.ondragstart = (e) => { 
-                    draggedIndex = index; 
-                    draggedSource = 'convert';
-                    card.classList.add('dragging'); 
-                };
-                card.ondragend = () => { 
-                    draggedIndex = null; 
-                    draggedSource = null;
-                    card.classList.remove('dragging'); 
-                    document.querySelectorAll('.file-card').forEach(c => c.classList.remove('drag-over'));
-                };
-                card.ondragover = (e) => { e.preventDefault(); card.classList.add('drag-over'); };
-                card.ondragleave = () => { card.classList.remove('drag-over'); };
+                card.ondragstart = () => { draggedIndex = index; draggedSource = 'convert'; card.classList.add('dragging'); };
+                card.ondragend = () => { draggedIndex = null; draggedSource = null; card.classList.remove('dragging'); document.querySelectorAll('.file-card').forEach(c => c.classList.remove('drag-over')); };
+                card.ondragover = (e) => e.preventDefault();
                 card.ondrop = (e) => {
-                    e.preventDefault();
-                    if (draggedSource !== 'convert' || draggedIndex === null || draggedIndex === index) return;
-                    const itemToMove = convertFileArray.splice(draggedIndex, 1)[0];
-                    convertFileArray.splice(index, 0, itemToMove);
-                    renderConvertGrid();
+                    e.preventDefault(); if (draggedSource !== 'convert' || draggedIndex === index) return;
+                    const itm = convertFileArray.splice(draggedIndex, 1)[0];
+                    convertFileArray.splice(index, 0, itm); renderConvertGrid();
                 };
-
-                let color = item.ext === 'pdf' ? 'bg-rose-50 text-rose-300' : 
-                            item.ext === 'docx' ? 'bg-blue-50 text-blue-300' : 'bg-slate-50 text-slate-300';
-                
-                let content = (item.previewUrl && item.previewUrl !== 'placeholder') ? 
-                    `<img src="${item.previewUrl}" class="w-full h-full object-cover pointer-events-none">` : 
-                    `<div class="w-full h-full flex items-center justify-center ${color} pointer-events-none"><i data-lucide="file-text" class="w-8 h-8"></i></div>`;
-
-                card.innerHTML = `
-                    ${content}
-                    <div class="absolute top-1 left-1 bg-blue-600 text-white text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center z-20 shadow-sm transition-all">${index + 1}</div>
-                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10 pointer-events-none">
-                        <button onclick="removeFromConvert('${item.id}')" class="bg-white text-rose-500 p-2 rounded-full shadow-lg hover:bg-rose-500 hover:text-white transition-colors pointer-events-auto">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <div class="absolute bottom-0 left-0 right-0 p-1 bg-black/60 text-[8px] text-white truncate text-center z-20">${item.file.name}</div>
-                `;
+                let content = (item.previewUrl && item.previewUrl !== 'placeholder') ? `<img src="${item.previewUrl}" class="w-full h-full object-cover pointer-events-none">` : `<div class="w-full h-full flex items-center justify-center bg-slate-50 text-slate-200 pointer-events-none"><i data-lucide="file-text" class="w-10 h-10"></i></div>`;
+                card.innerHTML = `<div class="absolute top-2 left-2 bg-blue-600 text-white text-[8px] font-black w-5 h-5 rounded-lg flex items-center justify-center z-20 shadow-md border border-white/20">${index + 1}</div><div class="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center pointer-events-none"><button onclick="removeFromConvert('${item.id}')" class="bg-white text-rose-500 p-3 rounded-2xl shadow-2xl pointer-events-auto"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><div class="absolute bottom-0 left-0 right-0 p-1.5 bg-black/70 text-[7px] text-white flex flex-col items-center backdrop-blur-md font-bold uppercase"><span class="truncate w-full text-center">${item.file.name}</span><span class="text-blue-400 opacity-80 mt-0.5">${formatBytes(item.file.size)}</span></div>`;
                 grid.appendChild(card);
             });
-            renderBulkActionButtons();
-            lucide.createIcons();
+            renderBulkActionButtons(); lucide.createIcons();
         }
 
-        function removeFromConvert(id) {
-            convertFileArray = convertFileArray.filter(i => i.id != id);
-            renderConvertGrid();
+        function removeFromConvert(id) { 
+            const item = convertFileArray.find(i => i.id == id);
+            if (item && item.file.type.startsWith('image/')) URL.revokeObjectURL(item.previewUrl);
+            convertFileArray = convertFileArray.filter(i => i.id != id); renderConvertGrid(); 
         }
-
         function clearConvertList() { convertFileArray = []; renderConvertGrid(); }
 
         function renderBulkActionButtons() {
-            const grid = document.getElementById('bulk-actions-grid');
-            if (!grid) return;
-            grid.innerHTML = "";
+            const grid = document.getElementById('bulk-actions-grid'); if(!grid) return; grid.innerHTML = "";
             const exts = new Set(convertFileArray.map(i => i.ext));
             let acts = [];
-
-            if (exts.has('pdf')) {
-                acts.push({ label: 'PDF to Word', icon: 'file-text', color: 'bg-blue-600', fn: 'pdfToWordBulk()' });
-                acts.push({ label: 'PDF to Image', icon: 'image', color: 'bg-orange-500', fn: 'pdfToImageBulk()' });
-                acts.push({ label: 'PDF to Excel', icon: 'table', color: 'bg-emerald-600', fn: 'pdfToExcelBulk()' });
-            }
-            if (exts.has('docx')) acts.push({ label: 'Word to PDF', icon: 'file-type-2', color: 'bg-rose-600', fn: 'wordToPdfBulk()' });
-            if (exts.has('xlsx')) acts.push({ label: 'Excel to PDF', icon: 'file-spreadsheet', color: 'bg-rose-600', fn: 'excelToPdfBulk()' });
-            if ([...exts].some(e => ['png','jpg','jpeg'].includes(e))) acts.push({ label: 'Images to PDF', icon: 'file-type-2', color: 'bg-rose-600', fn: 'imageToPdfBulk()' });
-
+            if (exts.has('pdf')) { acts.push({ l: 'To Word', i: 'file-text', c: 'bg-blue-600', f: 'pdfToWordBulk()' }, { l: 'To PNG', i: 'image', c: 'bg-orange-500', f: 'pdfToImageBulk()' }); }
+            if (exts.has('docx')) acts.push({ l: 'To PDF', i: 'file-type-2', c: 'bg-rose-600', f: 'wordToPdfBulk()' });
+            if (exts.has('xlsx')) acts.push({ l: 'To PDF', i: 'file-spreadsheet', c: 'bg-emerald-600', f: 'excelToPdfBulk()' });
+            if ([...exts].some(e => ['png','jpg','jpeg'].includes(e))) acts.push({ l: 'Combine to PDF', i: 'file-type-2', c: 'bg-rose-600', f: 'imageToPdfBulk()' });
             acts.forEach(act => {
                 const btn = document.createElement('button');
-                btn.onclick = () => eval(act.fn);
-                btn.className = `${act.color} text-white p-3 rounded-xl font-bold flex items-center justify-center gap-2 text-xs shadow-md active:scale-95 transition-transform`;
-                btn.innerHTML = `<i data-lucide="${act.icon}" class="w-4 h-4"></i> ${act.label}`;
+                btn.onclick = () => eval(act.f);
+                btn.className = `${act.c} text-white p-5 rounded-[1.5rem] font-black flex items-center justify-center gap-3 text-[10px] shadow-xl active:scale-95 transition-all uppercase tracking-widest`;
+                btn.innerHTML = `<i data-lucide="${act.i}" class="w-4 h-4"></i> ${act.l}`;
                 grid.appendChild(btn);
             });
             lucide.createIcons();
         }
 
-        // --- CONVERSION RUNNERS ---
+        // --- DOWNLOAD SYSTEM ---
+        function triggerDownload(blob, ext, name = "Processed_File") {
+            currentDownload = { blob, ext };
+            document.getElementById('extension-label').innerText = `.${ext}`;
+            document.getElementById('filename-input').value = name.replace('.'+ext, '');
+            document.getElementById('save-modal').classList.remove('hidden');
+        }
+        function closeSaveModal() { document.getElementById('save-modal').classList.add('hidden'); }
+        function executeDownload() {
+            const name = document.getElementById('filename-input').value || 'document';
+            const url = URL.createObjectURL(currentDownload.blob);
+            const a = document.createElement('a'); a.href = url; a.download = `${name}.${currentDownload.ext}`; a.click();
+            URL.revokeObjectURL(url); closeSaveModal();
+        }
+
         async function wordToPdfBulk() {
             const files = convertFileArray.filter(i => i.ext === 'docx');
-            showLoader(true, `Converting ${files.length} Word files...`);
+            showLoader(true, "Converting DOCX to PDF...");
             for (const item of files) {
-                const result = await mammoth.convertToHtml({ arrayBuffer: await item.file.arrayBuffer() });
-                await html2pdf().from(result.value).set({ margin: 15, filename: item.file.name.replace('.docx', '.pdf') }).save();
-            }
-            showLoader(false);
-        }
-
-        async function excelToPdfBulk() {
-            const files = convertFileArray.filter(i => i.ext === 'xlsx');
-            showLoader(true, `Converting ${files.length} Excel sheets...`);
-            for (const item of files) {
-                const workbook = XLSX.read(new Uint8Array(await item.file.arrayBuffer()), { type: 'array' });
-                const html = XLSX.utils.sheet_to_html(workbook.Sheets[workbook.SheetNames[0]]);
-                const styled = `<style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;font-family:sans-serif;}</style>${html}`;
-                await html2pdf().from(styled).set({ margin: 10, filename: item.file.name.replace('.xlsx', '.pdf') }).save();
-            }
-            showLoader(false);
-        }
-
-        async function pdfToWordBulk() {
-            const files = convertFileArray.filter(i => i.ext === 'pdf');
-            showLoader(true, "Extracting Text...");
-            for (const item of files) {
-                const pdf = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
-                let fullText = "";
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i);
-                    const content = await page.getTextContent();
-                    fullText += content.items.map(s => s.str).join(" ") + "\n\n";
-                }
-                const doc = new docx.Document({ sections: [{ children: [new docx.Paragraph({ children: [new docx.TextRun(fullText)] })] }] });
-                downloadBlob(await docx.Packer.toBlob(doc), item.file.name.replace('.pdf', '.docx'));
+                const res = await mammoth.convertToHtml({ arrayBuffer: await item.file.arrayBuffer() });
+                const blob = await new Promise(r => html2pdf().from(res.value).set({ html2canvas: { scale: 1.5 } }).outputPdf('blob').then(r));
+                triggerDownload(blob, 'pdf', item.file.name);
             }
             showLoader(false);
         }
 
         async function imageToPdfBulk() {
-            const files = convertFileArray.filter(i => ['png','jpg','jpeg'].includes(i.ext));
-            showLoader(true, "Merging Images to PDF...");
+            const files = convertFileArray.filter(i => ['png','jpg','jpeg'].includes(i.ext) || i.file.type.startsWith('image/'));
+            showLoader(true, "Compiling images to PDF...");
+            const pdfDoc = await PDFDocument.create();
             for (const item of files) {
-                const pdfDoc = await PDFDocument.create();
                 const bytes = await item.file.arrayBuffer();
                 const img = item.ext.includes('png') ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
-                const page = pdfDoc.addPage([img.width, img.height]);
-                page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
-                downloadBlob(new Blob([await pdfDoc.save()]), item.file.name.split('.')[0] + '.pdf');
+                const pg = pdfDoc.addPage([img.width, img.height]);
+                pg.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
             }
+            triggerDownload(new Blob([await pdfDoc.save()]), 'pdf', 'Images_Combined');
             showLoader(false);
         }
-
-        async function pdfToImageBulk() {
-            const files = convertFileArray.filter(i => i.ext === 'pdf');
-            showLoader(true, "Extracting Pages...");
-            for (const item of files) {
-                const pdf = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i);
-                    const viewport = page.getViewport({ scale: 2 });
-                    const canvas = document.createElement('canvas');
-                    canvas.height = viewport.height; canvas.width = viewport.width;
-                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-                    const link = document.createElement('a'); link.href = canvas.toDataURL('image/png'); link.download = `${item.file.name.split('.')[0]}_page_${i}.png`; link.click();
-                }
-            }
-            showLoader(false);
-        }
-
-        async function pdfToExcelBulk() {
-            const files = convertFileArray.filter(i => i.ext === 'pdf');
-            showLoader(true, "Extracting Tables...");
-            for (const item of files) {
-                const pdf = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
-                let rows = [];
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i);
-                    const content = await page.getTextContent();
-                    rows.push(content.items.map(s => s.str));
-                }
-                const ws = XLSX.utils.aoa_to_sheet(rows);
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, "Data");
-                downloadBlob(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })]), item.file.name.replace('.pdf', '.xlsx'));
-            }
-            showLoader(false);
-        }
-
-        // --- COMBINE LOGIC ---
-        document.getElementById('merge-input').onchange = async (e) => {
-            const files = Array.from(e.target.files);
-            showLoader(true, "Generating Previews...");
-            for (const file of files) {
-                const type = file.type.startsWith('image/') ? 'image' : 'pdf';
-                let previewUrl = "";
-                if (type === 'image') previewUrl = URL.createObjectURL(file);
-                else previewUrl = await generatePdfPreview(file);
-                mergeFileArray.push({ id: Date.now() + Math.random(), file, type, previewUrl });
-            }
-            renderMergeGrid();
-            showLoader(false);
-            e.target.value = "";
-        };
-
-        async function generatePdfPreview(file) {
-            try {
-                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-                const page = await pdf.getPage(1);
-                const canvas = document.createElement('canvas');
-                const viewport = page.getViewport({ scale: 0.3 });
-                canvas.height = viewport.height; canvas.width = viewport.width;
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-                return canvas.toDataURL();
-            } catch (err) { return "placeholder"; }
-        }
-
-        function renderMergeGrid() {
-            const grid = document.getElementById('merge-grid');
-            if (!grid) return;
-            grid.innerHTML = "";
-            mergeFileArray.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = "file-card relative group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm aspect-[3/4]";
-                card.draggable = true;
-                
-                card.ondragstart = (e) => { 
-                    draggedIndex = index; 
-                    draggedSource = 'merge';
-                    card.classList.add('dragging'); 
-                };
-                card.ondragend = () => { 
-                    draggedIndex = null; 
-                    draggedSource = null;
-                    card.classList.remove('dragging'); 
-                    document.querySelectorAll('.file-card').forEach(c => c.classList.remove('drag-over'));
-                };
-                card.ondragover = (e) => { e.preventDefault(); card.classList.add('drag-over'); };
-                card.ondragleave = () => { card.classList.remove('drag-over'); };
-                card.ondrop = (e) => {
-                    e.preventDefault();
-                    if (draggedSource !== 'merge' || draggedIndex === null || draggedIndex === index) return;
-                    const itemToMove = mergeFileArray.splice(draggedIndex, 1)[0];
-                    mergeFileArray.splice(index, 0, itemToMove);
-                    renderMergeGrid();
-                };
-
-                let color = item.type === 'pdf' ? 'bg-rose-50 text-rose-300' : 'bg-slate-50 text-slate-300';
-                let content = item.previewUrl === "placeholder" ? 
-                    `<div class="w-full h-full flex items-center justify-center ${color} pointer-events-none"><i data-lucide="file-text" class="w-12 h-12"></i></div>` : 
-                    `<img src="${item.previewUrl}" class="w-full h-full object-cover pointer-events-none">`;
-
-                card.innerHTML = `
-                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none"></div>
-                    <div class="absolute top-2 left-2 bg-blue-600 text-white text-[10px] font-black w-6 h-6 rounded-full flex items-center justify-center z-20 shadow-lg">${index + 1}</div>
-                    <div class="absolute top-2 right-2 z-30 opacity-0 group-hover:opacity-100 pointer-events-none">
-                        <button onclick="removeFromMerge('${item.id}')" class="bg-white/90 text-rose-500 p-1.5 rounded-lg hover:bg-rose-500 hover:text-white shadow-md pointer-events-auto">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    ${content}
-                    <div class="absolute bottom-0 inset-x-0 p-2 text-[10px] text-white font-bold truncate z-20 opacity-0 group-hover:opacity-100 bg-black/50">${item.file.name}</div>
-                `;
-                grid.appendChild(card);
-            });
-            const mergeBtn = document.getElementById('merge-btn');
-            if (mergeBtn) mergeBtn.disabled = mergeFileArray.length === 0;
-            const countLabel = document.getElementById('merge-count-label');
-            if (countLabel) countLabel.innerText = `${mergeFileArray.length} FILES`;
-            lucide.createIcons();
-        }
-
-        function removeFromMerge(id) {
-            mergeFileArray = mergeFileArray.filter(i => i.id != id);
-            renderMergeGrid();
-        }
-
-        function clearMergeList() { mergeFileArray = []; renderMergeGrid(); }
 
         async function combineAllFiles() {
-            showLoader(true, "Merging Document...");
+            showLoader(true, "Fast-merging files...");
             try {
                 const combinedPdf = await PDFDocument.create();
                 for (const item of mergeFileArray) {
                     const bytes = await item.file.arrayBuffer();
                     if (item.type === 'pdf') {
-                        const source = await PDFDocument.load(bytes);
-                        const pages = await combinedPdf.copyPages(source, source.getPageIndices());
-                        pages.forEach(p => combinedPdf.addPage(p));
+                        const src = await PDFDocument.load(bytes);
+                        const pgs = await combinedPdf.copyPages(src, src.getPageIndices());
+                        pgs.forEach(p => combinedPdf.addPage(p));
                     } else {
                         const img = item.file.type.includes('png') ? await combinedPdf.embedPng(bytes) : await combinedPdf.embedJpg(bytes);
-                        const page = combinedPdf.addPage([img.width, img.height]);
-                        page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+                        const pg = combinedPdf.addPage([img.width, img.height]);
+                        pg.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
                     }
                 }
-                downloadBlob(new Blob([await combinedPdf.save()]), 'combined_document.pdf');
-            } catch(e) { alert("Merge failed."); }
+                triggerDownload(new Blob([await combinedPdf.save()]), 'pdf', 'Combined_Result');
+            } catch(e) { alert("Merge error."); }
             showLoader(false);
         }
 
-        // --- COMPRESS ---
-        document.getElementById('compress-input').onchange = (e) => {
-            const file = e.target.files[0];
-            if(!file) return;
-            const uploadState = document.getElementById('compress-upload-state');
-            const fileState = document.getElementById('compress-file-state');
-            const settings = document.getElementById('compress-settings');
-            const nameLabel = document.getElementById('compress-name');
-            const sizeLabel = document.getElementById('compress-size');
-            
-            if (uploadState) uploadState.classList.add('hidden');
-            if (fileState) fileState.classList.remove('hidden');
-            if (settings) settings.classList.remove('hidden');
-            if (nameLabel) nameLabel.innerText = file.name;
-            if (sizeLabel) sizeLabel.innerText = (file.size / 1024 / 1024).toFixed(2) + " MB";
-        };
-
-        document.getElementById('compress-range').oninput = (e) => {
-            const val = parseFloat(e.target.value);
-            const label = val < 0.3 ? 'Aggressive (Smallest)' : val < 0.7 ? 'Balanced (50%)' : 'High Quality (Lite)';
-            const labelEl = document.getElementById('compress-label-val');
-            if (labelEl) labelEl.innerText = label;
-        };
-
         async function runCompression() {
-            const file = document.getElementById('compress-input').files[0];
-            const quality = parseFloat(document.getElementById('compress-range').value);
-            showLoader(true, "Compressing PDF...");
+            const file = document.getElementById('compress-input').files[0]; if(!file) return;
+            showLoader(true, "Optimizing PDF...");
+            const pb = document.getElementById('progress-bar'), pc = document.getElementById('progress-container');
+            if(pc) pc.classList.remove('hidden');
             try {
+                const q = parseFloat(document.getElementById('compress-range').value);
                 const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
                 const outPdf = await PDFDocument.create();
                 for (let i = 1; i <= pdf.numPages; i++) {
                     const page = await pdf.getPage(i);
-                    const viewport = page.getViewport({ scale: 1.2 });
-                    const canvas = document.createElement('canvas');
+                    const vp = page.getViewport({ scale: 1.5 });
+                    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
                     canvas.height = viewport.height; canvas.width = viewport.width;
-                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-                    const img = await outPdf.embedJpg(await fetch(canvas.toDataURL('image/jpeg', quality)).then(r => r.arrayBuffer()));
-                    const newPage = outPdf.addPage([img.width, img.height]);
-                    newPage.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+                    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                    const imgData = canvas.toDataURL('image/jpeg', q);
+                    const img = await outPdf.embedJpg(await fetch(imgData).then(r => r.arrayBuffer()));
+                    const newPg = outPdf.addPage([img.width, img.height]);
+                    newPg.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+                    if(pb) pb.style.width = Math.round((i / pdf.numPages) * 100) + '%';
                 }
-                downloadBlob(new Blob([await outPdf.save()]), 'compressed_' + file.name);
-            } catch(e) { alert("Compression failed."); }
+                triggerDownload(new Blob([await outPdf.save()]), 'pdf', 'Compressed_' + file.name);
+            } catch(e) { alert("Compression error."); }
+            showLoader(false); if(pc) pc.classList.add('hidden');
+        }
+
+        async function pdfToImageBulk() {
+            const files = convertFileArray.filter(i => i.ext === 'pdf');
+            showLoader(true, "Extracting pages to images...");
+            for (const item of files) {
+                const pdf = await pdfjsLib.getDocument({ data: await item.file.arrayBuffer() }).promise;
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const pg = await pdf.getPage(i);
+                    const vp = pg.getViewport({ scale: 1.5 });
+                    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+                    canvas.height = viewport.height; canvas.width = viewport.width;
+                    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+                    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    triggerDownload(blob, 'png', `${item.file.name}_P${i}`);
+                }
+            }
             showLoader(false);
         }
 
-        // --- UTILS ---
-        function showLoader(show, text = "Local processing in progress.") { 
+        // --- MERGE UI ---
+        document.getElementById('merge-input').onchange = async (e) => {
+            const files = Array.from(e.target.files);
+            showLoader(true, "Loading assets...");
+            for (const file of files) {
+                const type = file.type.startsWith('image/') ? 'image' : 'pdf';
+                let previewUrl = "";
+                let pages = 1;
+                if (type === 'image') {
+                    previewUrl = URL.createObjectURL(file);
+                } else {
+                    const meta = await getPdfMeta(file);
+                    previewUrl = meta.preview;
+                    pages = meta.pages;
+                }
+                mergeFileArray.push({ id: Date.now() + Math.random(), file, type, previewUrl, pages });
+            }
+            renderMergeGrid(); showLoader(false);
+            e.target.value = "";
+        };
+
+        function renderMergeGrid() {
+            const grid = document.getElementById('merge-grid'), tb = document.getElementById('merge-toolbar'), mb = document.getElementById('merge-btn'), mcb = document.getElementById('merge-count-badge'), mcl = document.getElementById('merge-count-label');
+            if (!grid || !mb) return;
+            grid.innerHTML = ""; 
+            if(mergeFileArray.length > 0 && tb) tb.classList.remove('hidden');
+            else if(tb) tb.classList.add('hidden');
+            
+            mergeFileArray.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "file-card relative group bg-white border border-slate-100 rounded-3xl overflow-hidden aspect-[3/4.2]";
+                card.draggable = true;
+                card.ondragstart = () => { draggedIndex = index; draggedSource = 'merge'; card.classList.add('dragging'); };
+                card.ondragend = () => { draggedIndex = null; draggedSource = null; card.classList.remove('dragging'); document.querySelectorAll('.file-card').forEach(c => c.classList.remove('drag-over')); };
+                card.ondragover = (e) => e.preventDefault();
+                card.ondrop = (e) => {
+                    e.preventDefault(); if (draggedSource !== 'merge' || draggedIndex === index) return;
+                    const itm = mergeFileArray.splice(draggedIndex, 1)[0];
+                    mergeFileArray.splice(index, 0, itm); renderMergeGrid();
+                };
+                let content = (item.previewUrl && item.previewUrl !== "placeholder") ? `<img src="${item.previewUrl}" class="w-full h-full object-cover pointer-events-none">` : `<div class="w-full h-full flex items-center justify-center text-slate-200"><i data-lucide="file-text" class="w-12 h-12"></i></div>`;
+                card.innerHTML = `<div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-all z-10 pointer-events-none"></div><div class="absolute top-2 left-2 bg-blue-600 text-white text-[8px] font-black w-5 h-5 rounded-lg flex items-center justify-center z-20 shadow-md border border-white/20">${index + 1}</div><button onclick="removeFromMerge('${item.id}')" class="absolute top-2 right-2 z-30 opacity-0 group-hover:opacity-100 transition-all bg-white text-rose-500 p-2 rounded-xl shadow-lg active:scale-75 pointer-events-auto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>${content}<div class="absolute bottom-0 inset-x-0 p-2 text-[7px] text-white flex flex-col bg-black/70 backdrop-blur-md z-20 uppercase font-black tracking-tighter"><span class="truncate w-full">${item.file.name}</span><div class="flex justify-between mt-0.5 opacity-80"><span>${formatBytes(item.file.size)}</span><span>${item.type === 'pdf' ? item.pages + ' PG' : '1 PG'}</span></div></div>`;
+                grid.appendChild(card);
+            });
+            mb.disabled = mergeFileArray.length === 0; 
+            if (mcl) mcl.innerText = `${mergeFileArray.length} Files Selected`; 
+            if (mcb) mcb.innerText = mergeFileArray.length; 
+            lucide.createIcons();
+        }
+
+        function removeFromMerge(id) { 
+            const item = mergeFileArray.find(i => i.id == id);
+            if (item && item.type === 'image') URL.revokeObjectURL(item.previewUrl);
+            mergeFileArray = mergeFileArray.filter(i => i.id != id); 
+            renderMergeGrid(); 
+        }
+
+        // --- COMPRESS UI ---
+        document.getElementById('compress-input').onchange = async (e) => {
+            const file = e.target.files[0]; if(!file) return;
+            const meta = await getPdfMeta(file);
+            document.getElementById('compress-upload-state').classList.add('hidden');
+            document.getElementById('compress-file-state').classList.remove('hidden');
+            document.getElementById('compress-settings').classList.remove('hidden');
+            document.getElementById('compress-name').innerText = file.name;
+            document.getElementById('compress-size').innerText = formatBytes(file.size);
+            document.getElementById('compress-pages').innerText = meta.pages + " PAGES";
+        };
+
+        function setCompressPreset(v) {
+            const range = document.getElementById('compress-range');
+            if (range) {
+                range.value = v;
+                document.getElementById('compress-label-val').innerText = `Level: ${Math.round(v * 100)}%`;
+            }
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            if(v < 0.2) document.getElementById('preset-extreme').classList.add('active');
+            else if(v < 0.6) document.getElementById('preset-balanced').classList.add('active');
+            else document.getElementById('preset-high').classList.add('active');
+        }
+
+        document.getElementById('compress-range').oninput = (e) => {
+            document.getElementById('compress-label-val').innerText = `Level: ${Math.round(e.target.value * 100)}%`;
+        };
+
+        function resetCompress() { 
+            document.getElementById('compress-input').value = ""; 
+            document.getElementById('compress-upload-state').classList.remove('hidden'); 
+            document.getElementById('compress-file-state').classList.add('hidden'); 
+            document.getElementById('compress-settings').classList.add('hidden'); 
+        }
+
+        function showLoader(show, text = "") { 
             const modal = document.getElementById('loader-modal');
-            const label = document.getElementById('loader-text');
+            const loaderText = document.getElementById('loader-text');
             if (modal) modal.style.display = show ? 'flex' : 'none'; 
-            if (label) label.innerText = text;
+            if (loaderText) loaderText.innerText = text;
         }
-        function downloadBlob(blob, name) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = name; a.click();
-            URL.revokeObjectURL(url);
-        }
+
+        ['drop-zone', 'merge-drop-zone', 'compress-drop'].forEach(id => {
+            const el = document.getElementById(id); if(!el) return;
+            el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
+            el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+            el.addEventListener('drop', (e) => {
+                e.preventDefault(); el.classList.remove('dragover');
+                const inp = el.querySelector('input'); if(inp) { inp.files = e.dataTransfer.files; inp.dispatchEvent(new Event('change')); }
+            });
+        });
     </script>
 </body>
 </html>
